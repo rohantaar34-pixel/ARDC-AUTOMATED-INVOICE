@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARDC Receipts</title>
+  <link rel="stylesheet" href="style.css">
+  <style id="pageSize">@page { size: 200mm 140mm; margin: 0; }</style>
+  <script src="receipt-data.js" defer></script>
+  <script src="transactions.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body class="print-both">
+  <header class="app-header">
+    <div class="brand"><span class="brand-mark">R</span><div><h1>Receipt Form Filler</h1><p>ARDC Construction &amp; Supplies · Preprinted official receipt</p></div></div>
+    <button type="button" class="btn history-button" id="historyButton" disabled>Transactions</button>
+  </header>
+  <main class="shell">
+    <div class="editor">
+      <div class="intro"><p class="eyebrow">Fill once · print both copies</p><h2>Prepare an official receipt</h2><p>Enter the details below. The preview shows where text will land on your existing printed form.</p></div>
+      <nav class="section-nav" aria-label="Form sections">
+        <button type="button" class="active" data-tab="details">1 · Receipt details</button>
+        <button type="button" data-tab="amounts">2 · Amounts</button>
+        <button type="button" data-tab="print">3 · Print setup</button>
+      </nav>
+      <form id="receipt-form" autocomplete="on">
+        <input type="hidden" name="transactionKey" id="transactionKey">
+        <input type="hidden" name="transactionId" id="transactionId">
+        <section class="section active" id="details">
+          <h3>Customer and receipt</h3><p class="section-desc">These entries go on the right side of the preprinted receipt.</p>
+          <div class="field-grid">
+            <div class="field"><label for="receiptDate">Date</label><input id="receiptDate" name="receiptDate" type="date"></div>
+            <div class="field"><label for="receiptNo">Receipt number</label><input id="receiptNo" name="receiptNo" type="text" maxlength="64" placeholder="Optional" autocomplete="off"><small>For lookup only. Use the preprinted number.</small></div>
+            <div class="field full"><label for="receivedFrom">Received from</label><input id="receivedFrom" name="receivedFrom" type="text" placeholder="Customer or company name"></div>
+            <div class="field"><label for="customerTin">Customer TIN</label><input id="customerTin" name="customerTin" type="text" placeholder="000-000-000-000"></div>
+            <div class="field"><label for="businessStyle">Business style</label><input id="businessStyle" name="businessStyle" type="text" placeholder="If applicable"></div>
+            <div class="field full"><label for="address">Address</label><input id="address" name="address" type="text" placeholder="Customer address"></div>
+            <div class="field full"><label for="paymentFor">Payment for</label><input id="paymentFor" name="paymentFor" type="text" placeholder="Goods, service, or invoice paid"><small>Use a short description to fit the single printed line.</small></div>
+            <div class="field"><label for="cashier">Cashier / authorized representative</label><input id="cashier" name="cashier" type="text" placeholder="Printed name"></div>
+            <div class="field"><label for="seniorTin">Senior citizen TIN</label><input id="seniorTin" name="seniorTin" type="text" placeholder="Optional"></div>
+            <div class="field"><label for="oscaId">OSCA / PWD ID number</label><input id="oscaId" name="oscaId" type="text" placeholder="Optional"></div>
+          </div>
+        </section>
+        <section class="section" id="amounts">
+          <h3>Sales and deductions</h3>
+          <p class="section-desc">Enter each amount separately in pesos. Unused fields stay blank on the receipt.</p>
+          <div class="field-grid">
+            <div class="field"><label for="totalSales">Total sales (VAT included)</label><input id="totalSales" name="totalSales" type="text" inputmode="decimal"></div>
+            <div class="field"><label for="vatAmount">Less VAT</label><input id="vatAmount" name="vatAmount" type="text" inputmode="decimal"></div>
+            <div class="field"><label for="netSales">Total after VAT</label><input id="netSales" name="netSales" type="text" inputmode="decimal"></div>
+            <div class="field"><label for="discount">SC / PWD discount</label><input id="discount" name="discount" type="text" inputmode="decimal"></div>
+            <div class="field"><label for="totalDue">Total due</label><input id="totalDue" name="totalDue" type="text" inputmode="decimal"></div>
+            <div class="field"><label for="withholding">Withholding tax</label><input id="withholding" name="withholding" type="text" inputmode="decimal"></div>
+            <div class="field full"><label for="amountDue">Amount due</label><input id="amountDue" name="amountDue" type="text" inputmode="decimal"><small>Enter the amount to show in transaction history.</small></div>
+          </div>
+          <p class="subhead">Sales breakdown</p>
+          <div class="field-grid">
+            <div class="field"><label for="vatableSales">Vatable sales</label><input id="vatableSales" name="vatableSales" type="text" inputmode="decimal"></div>
+            <div class="field"><label for="vatExempt">VAT-exempt sales</label><input id="vatExempt" name="vatExempt" type="text" inputmode="decimal"></div>
+            <div class="field"><label for="zeroRated">Zero-rated sales</label><input id="zeroRated" name="zeroRated" type="text" inputmode="decimal"></div>
+            <div class="field"><label for="vatBottom">VAT amount</label><input id="vatBottom" name="vatBottom" type="text" inputmode="decimal"></div>
+            <div class="field full"><label for="salesBottom">Total sales (bottom)</label><input id="salesBottom" name="salesBottom" type="text" inputmode="decimal"></div>
+          </div>
+          <p class="subhead">Payment information</p>
+          <div class="field-grid">
+            <div class="field full"><label for="amountWords">Amount in words</label><input id="amountWords" name="amountWords" type="text" placeholder="Write the amount as it should appear"></div>
+            <div class="field"><label for="amountNumeric">Amount in figures (₱)</label><input id="amountNumeric" name="amountNumeric" type="text" inputmode="decimal"></div>
+            <div class="field"><label for="paymentMethod">Form of payment</label><select id="paymentMethod" name="paymentMethod"><option value="">Select payment</option><option value="cash">Cash</option><option value="check">Check</option></select></div>
+            <div class="field"><label for="bank">Bank</label><input id="bank" name="bank" type="text" placeholder="If paid by check"></div>
+            <div class="field"><label for="checkNo">Check number</label><input id="checkNo" name="checkNo" type="text" placeholder="If paid by check"></div>
+          </div>
+        </section>
+        <section class="section" id="print">
+          <h3>Print on the actual form</h3><p class="section-desc">Measure the entire sheet from edge to edge. Enter its size here and use the same size in the printer settings.</p>
+          <div class="field-grid">
+            <div class="field full"><label for="copies">Pages to print</label><select id="copies" name="copies"><option value="both">Original and Duplicate · 2 pages</option><option value="original">Original only · 1 page</option><option value="duplicate">Duplicate only · 1 page</option></select></div>
+            <div class="field full">
+              <label for="headingMode">Preprinted heading</label>
+              <select id="headingMode" name="headingMode">
+                <option value="invoice">Cross out OFFICIAL RECEIPT and add INVOICE in blue</option>
+                <option value="plain">Leave the heading unchanged</option>
+              </select>
+              <small>Applies to all copies and reprints. Choose Color in the print window for blue ink.</small>
+            </div>
+            <div class="field"><label for="paperWidth">Paper width (mm)</label><input id="paperWidth" name="paperWidth" type="number" step="0.1" min="1" value="200" required></div>
+            <div class="field"><label for="paperHeight">Paper height (mm)</label><input id="paperHeight" name="paperHeight" type="number" step="0.1" min="1" value="140" required></div>
+            <div class="field full">
+              <label for="calibration">Field spacing</label>
+              <select id="calibration" name="calibration">
+                <option value="epson" selected>Epson L3250 · raised 2 mm</option>
+                <option value="original">Original photo spacing</option>
+              </select>
+              <small>The correction applies to 200 × 140 mm sheets. Start with both adjustments at 0 mm and check one blank sheet.</small>
+            </div>
+            <div class="field"><label for="offsetX">Move text horizontally (mm)</label><input id="offsetX" name="offsetX" type="number" step="0.1" min="-25" max="25" value="0"><small>Positive moves right.</small></div>
+            <div class="field"><label for="offsetY">Move text vertically (mm)</label><input id="offsetY" name="offsetY" type="number" step="0.1" min="-25" max="25" value="0"><small>Negative moves up. Positive moves down.</small></div>
+            <div class="field"><label for="fontScale">Text size</label><select id="fontScale" name="fontScale"><option value="0.85">Small</option><option value="1" selected>Normal</option><option value="1.1">Large</option></select></div>
+          </div>
+          <label class="toggle-row"><input type="checkbox" id="printGuides"> Print alignment guides on a blank test sheet</label>
+          <details class="align-details" id="alignDetails"><summary>Fine-tune individual fields</summary>
+            <div class="field-grid">
+              <div class="field full"><label for="alignField">Field to adjust</label><select id="alignField"></select></div>
+              <div class="field"><label for="fieldOffsetX">Move field right / left (mm)</label><input id="fieldOffsetX" type="number" step="0.1" min="-25" max="25" value="0"></div>
+              <div class="field"><label for="fieldOffsetY">Move field down / up (mm)</label><input id="fieldOffsetY" type="number" step="0.1" min="-25" max="25" value="0"></div>
+            </div>
+            <button type="button" class="btn reset-field" id="resetField">Reset this field</button>
+          </details>
+          <div class="field scan-field"><label for="scanUpload">Optional receipt photo for preview</label><input id="scanUpload" type="file" accept="image/*"><small>Use a photo cropped to the sheet edges. It stays in this browser tab and never prints.</small></div>
+          <button type="button" class="btn" id="removeScan" hidden>Use traced outline</button>
+          <div class="helper-box">Print one copy with guides on blank paper first. Use landscape, 100% or Actual size, no margins, and no headers or footers. The two marks at the top should be 100 mm apart. Hold the sheet over the receipt against a light. If every entry lands 1 mm too low, set the vertical adjustment to −1 mm. Turn off test guides before loading a receipt.</div>
+        </section>
+      </form>
+      <div class="action-bar">
+        <button type="button" class="btn btn-primary" id="printButton" disabled>Save &amp; Print</button>
+        <button type="button" class="btn" id="resetButton">Clear form</button>
+        <span class="status" id="saveStatus">Draft in this browser</span>
+        <div id="recordStatus" class="record-status" role="status"></div>
+      </div>
+    </div>
+    <aside class="preview-panel">
+      <div class="preview-heading"><div><h2>Text placement preview</h2><p id="previewSource">The traced receipt outline stays on screen.</p></div><span class="size-badge" id="previewSize">200 × 140 mm</span></div>
+      <div class="preview-area"><div class="paper-holder" id="paperHolder"><div class="paper" id="previewPaper"><svg class="paper-content" id="previewContent" xmlns="http://www.w3.org/2000/svg"></svg></div></div></div>
+      <div class="preview-footer"><label class="toggle-row"><input type="checkbox" id="showGuides">Show and drag field guides</label><span id="previewCopy">Original + Duplicate</span></div>
+      <p id="placementWarning" role="status"></p>
+    </aside>
+  </main>
+  <dialog id="historyDialog" aria-labelledby="historyTitle">
+    <div class="history-heading">
+      <div><p class="eyebrow">Saved on this computer</p><h2 id="historyTitle">Transactions</h2></div>
+      <button type="button" class="btn" id="closeHistory">Close</button>
+    </div>
+    <div class="field">
+      <label for="historySearch">Search by customer, receipt number, ID or date</label>
+      <input type="search" id="historySearch" maxlength="200" placeholder="Name, number or YYYY-MM-DD" autocomplete="off" autofocus>
+    </div>
+    <p class="section-desc" id="historyStatus" role="status"></p>
+    <div id="historyList"></div>
+    <div class="history-pages" id="historyPages" hidden>
+      <button class="btn" type="button" id="previousPage">Previous</button>
+      <span id="pageLabel"></span>
+      <button class="btn" type="button" id="nextPage">Next</button>
+    </div>
+  </dialog>
+  <div class="print-pages" aria-hidden="true">
+    <div class="print-sheet original"><div class="paper"></div></div>
+    <div class="print-sheet duplicate"><div class="paper"></div></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1647 1105" preserveAspectRatio="none" font-family="Arial, sans-serif" fill="#60756e">
+  <title>Receipt placement reference, traced from the full sheet</title>
+  <!-- Only the layout needed for positioning entries is shown. -->
+  <g text-anchor="middle">
+    <text x="1110" y="183" font-family="Georgia, serif" font-weight="bold" font-size="46">ARDC CONSTRUCTION &amp; SUPPLIES</text>
+    <text x="1110" y="224" font-size="24">#23 National Rd., Tunasan, Muntinlupa City</text>
+    <text x="1455" y="279" font-size="25">Preprinted No.</text>
+  </g>
+  <text x="529" y="350" font-weight="bold" font-size="36">OFFICIAL RECEIPT</text>
+  <g stroke="#8b9b95" stroke-width="3" fill="none">
+    <path d="M9 168L503 164L506 931L16 922Z M10 215H503 M10 253L503 250
+      M11 286L503 284 M11 325L504 324 M12 365L504 364 M12 396L504 395
+      M12 444H504 M13 493H505 M13 540L505 541 M14 587L505 590 M14 636L505 639
+      M14 685L505 688 M15 717L505 719 M15 747L505 751 M15 778L505 782
+      M15 818L506 824 M16 853L506 862 M16 885L506 894
+      M284 251L287 821 M437 251L440 823"/>
+    <path d="M1362 378L1634 380 M684 433L1633 435 M620 470L1633 472 M687 506L1488 509
+      M710 539L1520 542 M533 572L1567 575 M538 607H722 M994 607L1631 609 M1208 735L1615 733"/>
+    <path d="M529 646L916 647L917 803L530 802Z M530 724H916 M729 724V803"/>
+    <rect x="30" y="863" width="10" height="11"/>
+    <rect x="257" y="868" width="11" height="11"/>
+  </g>
+  <path fill="#627a72" d="M8 166L504 163V215L9 218Z M15 817L506 823V863L15 854Z"/>
+  <g fill="white" font-size="23" text-anchor="middle">
+    <text x="255" y="197">In settle of the following</text>
+    <text x="260" y="849">Form of Payment</text>
+  </g>
+  <g font-size="26" text-anchor="middle" font-weight="bold">
+    <text x="147" y="241">Particulars</text>
+    <text x="366" y="241">Amount</text>
+  </g>
+  <g font-size="20" font-weight="bold">
+    <text x="16" y="275" font-size="18">Total Sales (VAT INCLUDED)</text>
+    <text x="17" y="312">Less: Vat</text>
+    <text x="18" y="351">Total</text>
+    <text x="18" y="387">Less: SC/PWD Discount</text>
+    <text x="18" y="428">Total Due</text>
+    <text x="18" y="478">Less: Withholding Tax</text>
+    <text x="19" y="526">Amount Due</text>
+    <text x="20" y="671">Vatable Sales</text>
+    <text x="20" y="709">VAT-Exempt Sales</text>
+    <text x="20" y="739">Zero Rated Sales</text>
+    <text x="20" y="771">VAT Amount</text>
+    <text x="21" y="807">Total Sales</text>
+    <text x="51" y="876">Check</text>
+    <text x="276" y="880">Cash</text>
+    <text x="27" y="913" textLength="38" lengthAdjust="spacingAndGlyphs">Bank</text>
+    <text x="255" y="918" textLength="86" lengthAdjust="spacingAndGlyphs">Check No.</text>
+    <text x="536" y="667">Sr. Citizen TIN</text>
+    <text x="536" y="745">OSCA/PWD ID No.</text>
+    <text x="734" y="745">Signature</text>
+    <text x="1412" y="760" text-anchor="middle">Cashier/Authorized Representative</text>
+  </g>
+  <g font-size="22" font-weight="bold">
+    <text x="1290" y="374" font-size="27">Date:</text>
+    <text x="532" y="430" textLength="150" lengthAdjust="spacingAndGlyphs">Received from:</text>
+    <text x="530" y="469" textLength="86" lengthAdjust="spacingAndGlyphs">with TIN</text>
+    <text x="530" y="505" textLength="153" lengthAdjust="spacingAndGlyphs">and address at:</text>
+    <text x="1490" y="511" textLength="145" lengthAdjust="spacingAndGlyphs">engaged in the</text>
+    <text x="529" y="537" textLength="173" lengthAdjust="spacingAndGlyphs">business style of:</text>
+    <text x="1521" y="542" textLength="112" lengthAdjust="spacingAndGlyphs">, the sum of</text>
+    <text x="1571" y="575">pesos</text>
+    <text x="525" y="603">(₱</text>
+    <text x="726" y="603" textLength="257" lengthAdjust="spacingAndGlyphs">) In partial/full payment for</text>
+    <text x="1168" y="689">By:</text>
+  </g>
+</svg>
