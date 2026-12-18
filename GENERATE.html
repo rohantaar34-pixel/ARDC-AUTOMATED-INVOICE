@@ -71,7 +71,7 @@
           </div>
         </section>
         <section class="section" id="print">
-          <h3>Print on the actual form</h3><p class="section-desc">Measure the entire sheet from edge to edge. Enter its size here and use the same size in the printer settings.</p>
+          <h3>Print on the actual form</h3><p class="section-desc">Measure the sheet edge to edge. The app requests this page size automatically; the printer driver must support the size.</p>
           <div class="field-grid">
             <div class="field full"><label for="copies">Pages to print</label><select id="copies" name="copies"><option value="both">Original and Duplicate · 2 pages</option><option value="original">Original only · 1 page</option><option value="duplicate">Duplicate only · 1 page</option></select></div>
             <div class="field full">
@@ -85,12 +85,12 @@
             <div class="field"><label for="paperWidth">Paper width (mm)</label><input id="paperWidth" name="paperWidth" type="number" step="0.1" min="1" value="200" required></div>
             <div class="field"><label for="paperHeight">Paper height (mm)</label><input id="paperHeight" name="paperHeight" type="number" step="0.1" min="1" value="140" required></div>
             <div class="field full">
-              <label for="calibration">Field spacing</label>
+              <label for="calibration">Printer alignment profile</label>
               <select id="calibration" name="calibration">
-                <option value="epson" selected>Epson L3250 · raised 2 mm</option>
-                <option value="original">Original photo spacing</option>
+                <option value="epson">Epson L3250 · raised 2 mm</option>
+                <option value="original" selected>Other printer · base alignment</option>
               </select>
-              <small>The correction applies to 200 × 140 mm sheets. Start with both adjustments at 0 mm and check one blank sheet.</small>
+              <small>Choose the matching profile before printing. Adjustments are saved separately for these two profiles. The browser cannot detect which printer you choose.</small>
             </div>
             <div class="field"><label for="offsetX">Move text horizontally (mm)</label><input id="offsetX" name="offsetX" type="number" step="0.1" min="-25" max="25" value="0"><small>Positive moves right.</small></div>
             <div class="field"><label for="offsetY">Move text vertically (mm)</label><input id="offsetY" name="offsetY" type="number" step="0.1" min="-25" max="25" value="0"><small>Negative moves up. Positive moves down.</small></div>
@@ -101,13 +101,13 @@
             <div class="field-grid">
               <div class="field full"><label for="alignField">Field to adjust</label><select id="alignField"></select></div>
               <div class="field"><label for="fieldOffsetX">Move field right / left (mm)</label><input id="fieldOffsetX" type="number" step="0.1" min="-25" max="25" value="0"></div>
-              <div class="field"><label for="fieldOffsetY">Move field down / up (mm)</label><input id="fieldOffsetY" type="number" step="0.1" min="-25" max="25" value="0"></div>
+              <div class="field"><label for="fieldOffsetY">Move field down / up (mm)</label><input id="fieldOffsetY" type="number" step="0.1" min="-25" max="25" value="0"><small>For the strike line, choose “Strike through OFFICIAL RECEIPT.” Positive moves the line down.</small></div>
             </div>
             <button type="button" class="btn reset-field" id="resetField">Reset this field</button>
           </details>
           <div class="field scan-field"><label for="scanUpload">Optional receipt photo for preview</label><input id="scanUpload" type="file" accept="image/*"><small>Use a photo cropped to the sheet edges. It stays in this browser tab and never prints.</small></div>
           <button type="button" class="btn" id="removeScan" hidden>Use traced outline</button>
-          <div class="helper-box">Print one copy with guides on blank paper first. Use landscape, 100% or Actual size, no margins, and no headers or footers. The two marks at the top should be 100 mm apart. Hold the sheet over the receipt against a light. If every entry lands 1 mm too low, set the vertical adjustment to −1 mm. Turn off test guides before loading a receipt.</div>
+          <div class="helper-box">Print one copy with guides on blank paper first. Use landscape, 100% or Actual size, no margins, and no headers or footers. The two marks at the top should be 100 mm apart. Hold the sheet over the receipt against a light. Adjust the strike line by selecting it under Fine-tune individual fields. Turn off test guides before loading a receipt. If “ARDC Receipt” is missing from a printer’s paper-size list, add a 200 × 140 mm custom form in that printer’s driver or Windows printer settings once; the app cannot install printer-driver forms silently.</div>
         </section>
       </form>
       <div class="action-bar">

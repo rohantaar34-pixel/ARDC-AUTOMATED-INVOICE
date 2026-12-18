@@ -26,14 +26,28 @@ transaction history. Copying the app alone leaves customer records behind.
 
 ## Printing and backup
 
-Choose the **ARDC Receipt** paper size, landscape, 100% scale, no margins and
-no headers or footers. The 200 × 140 mm Epson layout includes the 2 mm lift.
+The app requests a 200 × 140 mm landscape page automatically. Set scale to
+100% or **Actual size**, with no margins and no headers or footers. The Epson
+L3250 alignment preset includes a 2 mm printer correction; select **Other
+printer · base alignment** when using a different model.
+The two profiles save their alignment offsets separately in this browser. Pick
+the matching profile before printing because the browser does not tell the app
+which printer you selected in its print window.
+
+If **ARDC Receipt** is not available in a printer's paper-size list, add a
+custom 200 × 140 mm form in that printer's driver or in Windows **Print Server
+Properties → Forms**. This is a Windows/printer-driver setting, so it may need
+to be set up once for each printer or PC. The app requests the page size but
+cannot silently install a driver form or choose driver-only options such as
+color and paper source. Choose those options in the print window.
+
 Choose **Color** to print a blue line through the preprinted OFFICIAL RECEIPT
 and add **INVOICE** to its right. Both marks print on each copy and reprint.
 For paper that already has these marks, choose **Print setup → Preprinted
 heading → Leave the heading unchanged**. This setting stays in the browser.
-To move the two marks together, select **Blue line and INVOICE** under
-**Fine-tune individual fields**.
+To adjust the strike line vertically without moving the INVOICE word, select
+**Strike through OFFICIAL RECEIPT** under **Fine-tune individual fields**. A
+positive vertical adjustment moves it down. Test on blank paper first.
 
 Manual adjustments and drafts are browser-specific. When moving from a
 different browser or address, check the offsets in **Print setup** once.

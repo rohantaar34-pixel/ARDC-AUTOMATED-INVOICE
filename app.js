@@ -5,7 +5,10 @@
   const storageKey = 'ardc-receipt-form-v1';
   // The earlier layout saved offsets by array index against a different grid.
   const positionStorageKey = 'ardc-receipt-positions-v2';
+  const printProfileStorageKey = 'ardc-receipt-print-profiles-v1';
   let fieldPositions = {};
+  let printProfiles = {};
+  let activeCalibration = 'original';
   let scanUrl = null;
   const money = n => Number.isFinite(n) ? n.toLocaleString('en-PH', {minimumFractionDigits:2,maximumFractionDigits:2}) : '0.00';
   const number = name => Math.max(0, Number(form.elements[name].value) || 0);
@@ -55,7 +58,8 @@
     field('seniorTin','Senior Citizen TIN',538,908,696,'text',32),
     field('oscaId','OSCA/PWD ID',537,721,773,'text',32),
     field('cashier','Cashier',1216,1607,718,'center',31),
-    field('invoiceHeading','Blue line and INVOICE',514,1025,336.5,'invoice',36)
+    field('invoiceStrike','Strike through OFFICIAL RECEIPT',514,869,336.5,'invoiceLine',36),
+    field('invoiceWord','INVOICE word',883,1025,336.5,'invoiceWord',36)
   ];
 
 
@@ -116,7 +120,7 @@
     const layer=svg('g',{transform:'translate('+dx+' '+dy+')'});
 
     for (const {id,label,left,right,centerY,type,divider,height:boxHeight} of layout) {
-      if (type==='invoice' && get('headingMode')==='plain') continue;
+      if ((type==='invoiceLine' || type==='invoiceWord') && get('headingMode')==='plain') continue;
       const shift=fieldPositions[id] || {};
       const x=left*sx+limitOffset(shift.x);
       const baseY=calibrated && type==='check' ? map.paymentBoxY : centerY*sy;
@@ -135,14 +139,18 @@
           warnings.push(label+' extends beyond the paper.');
         }
       }
-      if (type==='invoice') {
-        // The black title is already on the paper (x 529–857, y 323–350).
-        // Keep the two blue marks together when adjusting this field.
-        const blue='#1266b4', lineEnd=869, wordStart=883;
-        const word=svg('text',{x:(wordStart-left)*sx,y:(350-centerY)*sy,fill:blue,
-          'font-size':h,'font-weight':700,textLength:(right-wordStart)*sx,lengthAdjust:'spacingAndGlyphs'});
+      if (type==='invoiceLine') {
+        // The black title is preprinted. Let the strike line be calibrated
+        // independently because different printers can shift it vertically.
+        group.append(svg('path',{d:'M0 0 H'+w,stroke:'#1266b4','stroke-width':8*sy}));
+        checkBounds(0,w);
+        continue;
+      }
+      if (type==='invoiceWord') {
+        const word=svg('text',{x:0,y:(350-centerY)*sy,fill:'#1266b4',
+          'font-size':h,'font-weight':700,textLength:w,lengthAdjust:'spacingAndGlyphs'});
         word.textContent='INVOICE';
-        group.append(svg('path',{d:'M0 0 H'+(lineEnd-left)*sx,stroke:blue,'stroke-width':8*sy}),word);
+        group.append(word);
         checkBounds(0,w);
         continue;
       }
@@ -219,9 +227,22 @@
     [...form.elements].forEach(el => {if(el.name)data[el.name]=el.value;});
     try {localStorage.setItem(storageKey,JSON.stringify(data));$('saveStatus').textContent=data.transactionId?'':'Draft in this browser';}
     catch {$('saveStatus').textContent='Local saving unavailable';}
+    savePrintProfile();
+  }
+  function savePrintProfile(name=activeCalibration) {
+    printProfiles[name]={offsetX:$('offsetX').value,offsetY:$('offsetY').value,
+      fontScale:$('fontScale').value,fieldPositions:{...fieldPositions}};
+    try {localStorage.setItem(printProfileStorageKey,JSON.stringify(printProfiles));} catch {}
   }
   function savePositions() {
-    try {localStorage.setItem(positionStorageKey,JSON.stringify(fieldPositions));} catch {}
+    savePrintProfile();
+  }
+  function applyPrintProfile(name) {
+    const profile=printProfiles[name] || {};
+    $('offsetX').value=profile.offsetX ?? '0';
+    $('offsetY').value=profile.offsetY ?? '0';
+    $('fontScale').value=profile.fontScale ?? '1';
+    fieldPositions={...(profile.fieldPositions || {})};
   }
   function selectField() {
     const shift=fieldPositions[$('alignField').value]||{x:0,y:0};
@@ -246,6 +267,28 @@
       Object.entries(data).forEach(([name,value]) => {if(form.elements[name])form.elements[name].value=value;});
     } catch {}
     try {fieldPositions=JSON.parse(localStorage.getItem(positionStorageKey)) || {};} catch {fieldPositions={};}
+    try {printProfiles=JSON.parse(localStorage.getItem(printProfileStorageKey)) || {};} catch {printProfiles={};}
+    activeCalibration=get('calibration')==='epson'?'epson':'original';
+    const normalizePositions=positions=>{
+      const normalized={...(positions || {})};
+      // Keep adjustments made with the older combined heading control.
+      if (normalized.invoiceHeading) {
+        normalized.invoiceStrike ||= {...normalized.invoiceHeading};
+        normalized.invoiceWord ||= {...normalized.invoiceHeading};
+        delete normalized.invoiceHeading;
+      }
+      return normalized;
+    };
+    for (const profile of Object.values(printProfiles)) profile.fieldPositions=normalizePositions(profile.fieldPositions);
+    // Move the existing printer settings into its matching profile.
+    if (!printProfiles[activeCalibration]) {
+      printProfiles[activeCalibration]={offsetX:$('offsetX').value,offsetY:$('offsetY').value,
+        fontScale:$('fontScale').value,fieldPositions:normalizePositions(fieldPositions)};
+    }
+    printProfiles.original ||= {offsetX:'0',offsetY:'0',fontScale:'1',fieldPositions:{}};
+    printProfiles.epson ||= {offsetX:'0',offsetY:'0',fontScale:'1',fieldPositions:{}};
+    applyPrintProfile(activeCalibration);
+    savePrintProfile();
     if (!get('receiptDate')) setToday();
   }
   document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click',() => {
@@ -304,6 +347,16 @@
     if (event.target===$('fieldOffsetX') || event.target===$('fieldOffsetY')) return changeFieldPosition();
     render();
     if (event.target.name) save();
+  });
+  $('calibration').addEventListener('change',()=>{
+    const next=get('calibration')==='epson'?'epson':'original';
+    if (next===activeCalibration) return;
+    savePrintProfile(activeCalibration);
+    activeCalibration=next;
+    applyPrintProfile(activeCalibration);
+    selectField();
+    render();
+    save();
   });
   form.addEventListener('submit',event=>event.preventDefault());
   $('showGuides').addEventListener('change',()=>{

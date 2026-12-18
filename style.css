@@ -21,7 +21,7 @@
 #previewPaper{background-image:url("receipt-guide.svg");background-size:100% 100%;background-repeat:no-repeat;color:#003c35}
 .paper-content{display:block;width:100%;height:100%;fill:currentColor}
 .paper-content text,.paper-content path{pointer-events:none;user-select:none}
-.paper-content [data-field="invoiceHeading"]{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.paper-content [data-field="invoiceStrike"],.paper-content [data-field="invoiceWord"]{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .guide{display:none;fill:none;stroke:#477865;stroke-width:.18;stroke-dasharray:1 .6}
 .guides-visible .guide{display:block;fill:#9cebc744;pointer-events:all;cursor:grab;touch-action:none}
 .guides-visible .guide.selected{stroke:#008753;stroke-width:.35;stroke-dasharray:none;fill:#80eac65c}
@@ -60,7 +60,8 @@
   html,body{width:var(--paper-width);margin:0!important;padding:0!important;background:#fff!important}
   .app-header,.shell,#historyDialog,#historyDialog::backdrop{display:none!important}
   .print-pages{display:block}
-  .print-sheet{break-after:page}
+  .print-sheet{width:var(--paper-width);height:var(--paper-height);margin:0;padding:0;overflow:hidden;break-after:page;break-inside:avoid}
+  .print-sheet .paper{width:var(--paper-width);height:var(--paper-height);margin:0;transform:none}
   .print-sheet:last-child,body.print-original .print-sheet.original{break-after:auto}
   body.print-original .print-sheet.duplicate,body.print-duplicate .print-sheet.original{display:none}
   body.print-guides .guide{display:block;stroke:#555}
