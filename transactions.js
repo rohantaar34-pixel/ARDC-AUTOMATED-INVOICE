@@ -10,7 +10,7 @@ function setupTransactions({form,receiptFields,render,save,money,formatDate}) {
   const openDesktop='Open the ARDC Receipts desktop app to save or find transactions.';
   let printOnly=location.hostname!=='127.0.0.1';
   let offlineMessage=printOnly ? openDesktop : 'Opening transactions…';
-  let connected=false, saving=false;
+  let connected=false, saving=false, editing=false, editSnapshot=null;
   let page=1, searchTimer, searchVersion=0;
 
   function message(text,error=false) {
@@ -18,11 +18,11 @@ function setupTransactions({form,receiptFields,render,save,money,formatDate}) {
     el('recordStatus').classList.toggle('error',error);
   }
 
-  async function api(path,body) {
+  async function api(path,body,method=body?'POST':'GET') {
     let result, data;
     try {
       result=await fetch('/api/'+path,{
-        method:body?'POST':'GET',
+        method,
         headers:{'X-Receipt-App':service,'Content-Type':'application/json'},
         body:body?JSON.stringify(body):undefined,
         cache:'no-store'
@@ -40,12 +40,20 @@ function setupTransactions({form,receiptFields,render,save,money,formatDate}) {
 
   function syncControls() {
     const saved=Boolean(id.value);
+    const locked=saved && !editing;
     const testing=el('printGuides').checked;
-    for (const name of ReceiptData.fields) form.elements[name].disabled=saved || saving;
-    el('printGuides').disabled=saving;
-    el('printButton').disabled=saving || (!connected && !saved && !testing && !printOnly);
+    for (const name of ReceiptData.fields) form.elements[name].disabled=locked || saving;
+    el('printGuides').disabled=saving || editing;
+    el('printButton').disabled=saving || (!connected && (!saved || editing) && !testing && !printOnly);
     el('printButton').textContent=saving?'Saving…':testing?'Print test with guides':
-      saved?'Reprint':printOnly?'Print only':'Save & Print';
+      editing?'Save & Print':saved?'Reprint':printOnly?'Print only':'Save & Print';
+    el('editButton').hidden=!saved || editing;
+    el('editButton').disabled=saving || !connected;
+    el('saveEditButton').hidden=!editing;
+    el('saveEditButton').disabled=saving || !connected;
+    el('cancelEditButton').hidden=!editing;
+    el('cancelEditButton').disabled=saving;
+    el('resetButton').hidden=editing;
     el('resetButton').disabled=saving;
     el('resetButton').textContent=saved?'New receipt':'Clear form';
     el('historyButton').disabled=!connected || saving;
@@ -54,7 +62,8 @@ function setupTransactions({form,receiptFields,render,save,money,formatDate}) {
   function showStatus() {
     syncControls();
     if (el('printGuides').checked) message('Alignment tests print without saving a transaction.');
-    else if (id.value) message('Transaction #'+id.value+' saved on this computer. Reprinting keeps the same transaction number.');
+    else if (editing) message('Editing transaction #'+id.value+'. Save changes to update this record, or cancel to discard.');
+    else if (id.value) message('Transaction #'+id.value+' saved on this computer. Select Edit to make changes, or Reprint.');
     else if (!connected) message(offlineMessage);
     else message('Your transaction stays saved even if you cancel printing.');
   }
@@ -62,11 +71,15 @@ function setupTransactions({form,receiptFields,render,save,money,formatDate}) {
     if (event.target===el('printGuides') || el('recordStatus').classList.contains('error')) showStatus();
   });
   function newDraft() {
+    editing=false;
+    editSnapshot=null;
     id.value='';
     key.value='';
     showStatus();
   }
-  function openRecord(record) {
+  function openRecord(record,statusText='') {
+    editing=false;
+    editSnapshot=null;
     for (const name of ReceiptData.fields) form.elements[name].value=record.receipt[name] || '';
     id.value=record.id;
     key.value='';
@@ -74,12 +87,9 @@ function setupTransactions({form,receiptFields,render,save,money,formatDate}) {
     render();
     save();
     showStatus();
+    if (statusText) message(statusText);
   }
-
-  async function preparePrint() {
-    if (saving) return false;
-    if (id.value || el('printGuides').checked || printOnly) return true;
-    if (!connected) return false;
+  function validateCurrent() {
     const receipt=receiptFields();
     const invalid=ReceiptData.fields.find(name=>!form.elements[name].validity.valid);
     const problem=invalid ? [invalid,form.elements[invalid].validationMessage] : ReceiptData.validate(receipt);
@@ -88,9 +98,39 @@ function setupTransactions({form,receiptFields,render,save,money,formatDate}) {
       document.querySelector('[data-tab="'+control.closest('section').id+'"]').click();
       control.focus();
       message(problem[1],true);
-      return false;
+      return null;
     }
     if (receipt.paymentMethod==='cash') receipt.bank=receipt.checkNo='';
+    return receipt;
+  }
+  async function saveEdits() {
+    if (saving || !editing || !connected) return false;
+    const receipt=validateCurrent();
+    if (!receipt) return false;
+    saving=true;
+    syncControls();
+    message('Saving changes…');
+    try {
+      const result=await api('transactions/'+id.value,{receipt},'PUT');
+      if (!Number.isSafeInteger(result?.id) || result.id<1) throw new Error('Changes could not be confirmed. Try again.');
+      openRecord({id:result.id,receipt},'Transaction #'+result.id+' updated.');
+      return true;
+    } catch (error) {
+      message(error.message,true);
+      return false;
+    } finally {
+      saving=false;
+      syncControls();
+    }
+  }
+
+  async function preparePrint() {
+    if (saving) return false;
+    if (editing) return saveEdits();
+    if (id.value || el('printGuides').checked || printOnly) return true;
+    if (!connected) return false;
+    const receipt=validateCurrent();
+    if (!receipt) return false;
     // Persist the retry key before sending so a lost response cannot double-book.
     if (!key.value) key.value=crypto.randomUUID();
     save();
@@ -111,9 +151,27 @@ function setupTransactions({form,receiptFields,render,save,money,formatDate}) {
     }
   }
 
+  el('editButton').addEventListener('click',()=>{
+    if (saving || !id.value || !connected) return;
+    editSnapshot={id:id.value,receipt:receiptFields()};
+    editing=true;
+    el('printGuides').checked=false;
+    showStatus();
+    const activeInput=document.querySelector('.section.active input:not([disabled]), .section.active select:not([disabled])');
+    activeInput?.focus();
+  });
+  el('saveEditButton').addEventListener('click',()=>{saveEdits();});
+  el('cancelEditButton').addEventListener('click',()=>{
+    if (saving || !editing) return;
+    const snapshot=editSnapshot;
+    if (snapshot) openRecord(snapshot);
+    else {editing=false;showStatus();}
+  });
+
   async function restore(recordId) {
     const draft=receiptFields();
     const hasDraft=ReceiptData.fields.some(name=>!['receiptDate','paymentMethod'].includes(name) && draft[name]);
+    if (editing && !confirm('Discard your unsaved changes to transaction #'+id.value+' and open transaction #'+recordId+'?')) return;
     if (!id.value && hasDraft && !confirm('Replace your current unsaved draft with transaction #'+recordId+'?')) return;
     try {
       const record=await api('transactions/'+recordId);

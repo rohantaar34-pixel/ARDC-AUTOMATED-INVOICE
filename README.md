@@ -21,8 +21,8 @@ transaction history. Copying the app alone leaves customer records behind.
    **New receipt** clears the editor and retains print settings and saved records.
    Printing an alignment test with guides never saves a transaction.
 4. Use **Transactions** to search by name, receipt number, transaction ID,
-   or date in YYYY-MM-DD format. Select **Open** to review or reprint a
-   read-only record.
+   or date in YYYY-MM-DD format. Select **Open** to review, **Edit**, or
+   reprint a saved record.
 
 ## Printing and backup
 
@@ -38,11 +38,11 @@ scale first. If entries are uniformly too high, increase the vertical offset;
 if too low, decrease it by the measured distance. The preview outline stays
 fixed when changing calibration. Uploaded scans fill the measured paper size.
 Choose **Color** to print a blue line through the preprinted OFFICIAL RECEIPT
-and add **INVOICE** to its right. Both marks print on each copy and reprint.
-For paper that already has these marks, choose **Print setup → Preprinted
-heading → Leave the heading unchanged**. This setting stays in the browser.
-To move the two marks together, select **Blue line and INVOICE** under
-**Fine-tune individual fields**.
+and add **INVOICE** to its right. Both marks print on each copy and reprint
+when the **Include blue INVOICE** toggle (below the preview or under **3 ·
+Print setup**) is turned on. Turn the toggle off for paper that already has
+these marks; this setting stays in the browser. To move the two marks together,
+select **Blue line and INVOICE** under **Fine-tune individual fields**.
 
 Manual adjustments and drafts are browser-specific. When moving from a
 different browser or address, check the offsets in **Print setup** once.

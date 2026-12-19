@@ -39,7 +39,7 @@ function fail(status, message) {
   throw Object.assign(new Error(message), {status});
 }
 
-async function readRecord(req) {
+async function readRecord(req,{requireKey=true}={}) {
   if (req.headers['content-type']?.split(';')[0] !== 'application/json') fail(415,'Send JSON.');
   const chunks=[];
   let size=0;
@@ -51,7 +51,7 @@ async function readRecord(req) {
   let body;
   try { body=JSON.parse(Buffer.concat(chunks).toString()); }
   catch { fail(400,'Invalid JSON.'); }
-  if (typeof body?.key!=='string' || !/^[a-f0-9-]{36}$/i.test(body.key)) fail(400,'Invalid transaction key.');
+  if (requireKey && (typeof body?.key!=='string' || !/^[a-f0-9-]{36}$/i.test(body.key))) fail(400,'Invalid transaction key.');
   const data={};
   for (const field of ReceiptData.fields) {
     const value=body.receipt?.[field] ?? '';
@@ -77,6 +77,30 @@ function record(db,{key,data}) {
   if (!row) fail(409,'That receipt number is already recorded. Check transaction history.');
   if (row.details_json!==snapshot) fail(409,'This draft was already saved. Open History to review it or start a new receipt.');
   return {id:row.id,created:result.changes===1};
+}
+
+function updateRecord(db,recordId,data) {
+  const existing=db.prepare('SELECT id FROM transactions WHERE id=?').get(recordId);
+  if (!existing) fail(404,'Transaction not found.');
+  if (data.receiptNo) {
+    const duplicate=db.prepare('SELECT id FROM transactions WHERE receipt_no=? AND id<>?').get(data.receiptNo,recordId);
+    if (duplicate) fail(409,'That receipt number is already recorded. Check transaction history.');
+  }
+  const snapshot=JSON.stringify(data);
+  const amount=ReceiptData.dueCentavos(data);
+  try {
+    db.prepare(`
+      UPDATE transactions
+      SET receipt_no=?, receipt_date=?, customer=?, payment_method=?, amount_centavos=?, details_json=?
+      WHERE id=?
+    `).run(data.receiptNo || null,data.receiptDate,data.receivedFrom,data.paymentMethod,amount,snapshot,recordId);
+  } catch (err) {
+    if (err.errcode===2067 || /UNIQUE constraint/i.test(err.message)) {
+      fail(409,'That receipt number is already recorded. Check transaction history.');
+    }
+    throw err;
+  }
+  return {id:existing.id};
 }
 
 function list(db,query) {
@@ -151,9 +175,16 @@ function createServer(filename,{desktop=false,startupMs=90000,graceMs=10000}={})
           return reply(result.created ? 201 : 200,{id:result.id});
         }
       }
-      if (get && /^\/api\/transactions\/[1-9]\d*$/.test(route)) {
-        const row=db.prepare('SELECT id,details_json,amount_centavos FROM transactions WHERE id=?').get(route.split('/').pop());
-        if (row) return reply(200,{id:row.id,receipt:ReceiptData.manualFields(JSON.parse(row.details_json),row.amount_centavos)});
+      if (/^\/api\/transactions\/[1-9]\d*$/.test(route)) {
+        const recordId=Number(route.split('/').pop());
+        if (get) {
+          const row=db.prepare('SELECT id,details_json,amount_centavos FROM transactions WHERE id=?').get(recordId);
+          if (row) return reply(200,{id:row.id,receipt:ReceiptData.manualFields(JSON.parse(row.details_json),row.amount_centavos)});
+        }
+        if (req.method==='PUT') {
+          const {data}=await readRecord(req,{requireKey:false});
+          return reply(200,updateRecord(db,recordId,data));
+        }
       }
       fail(404,'Transaction not found.');
     } catch (err) {

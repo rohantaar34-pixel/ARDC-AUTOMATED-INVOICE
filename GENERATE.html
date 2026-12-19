@@ -26,6 +26,7 @@
       <form id="receipt-form" autocomplete="on">
         <input type="hidden" name="transactionKey" id="transactionKey">
         <input type="hidden" name="transactionId" id="transactionId">
+        <input type="hidden" name="headingMode" id="headingMode" value="invoice">
         <section class="section active" id="details">
           <h3>Customer and receipt</h3><p class="section-desc">These entries go on the right side of the preprinted receipt.</p>
           <div class="field-grid">
@@ -75,12 +76,13 @@
           <div class="field-grid">
             <div class="field full"><label for="copies">Pages to print</label><select id="copies" name="copies"><option value="both">Original and Duplicate · 2 pages</option><option value="original">Original only · 1 page</option><option value="duplicate">Duplicate only · 1 page</option></select></div>
             <div class="field full">
-              <label for="headingMode">Preprinted heading</label>
-              <select id="headingMode" name="headingMode">
-                <option value="invoice">Cross out OFFICIAL RECEIPT and add INVOICE in blue</option>
-                <option value="plain">Leave the heading unchanged</option>
-              </select>
-              <small>Applies to all copies and reprints. Choose Color in the print window for blue ink.</small>
+              <label class="switch-card" for="includeInvoiceBluePrint">
+                <span class="switch-copy">
+                  <strong>Include blue INVOICE heading</strong>
+                  <small>Crosses out OFFICIAL RECEIPT and adds INVOICE in blue on all copies and reprints. Turn off if the paper already has it.</small>
+                </span>
+                <span class="switch"><input type="checkbox" id="includeInvoiceBluePrint" role="switch" checked><span class="switch-track"></span></span>
+              </label>
             </div>
             <div class="field"><label for="paperWidth">Paper width (mm)</label><input id="paperWidth" name="paperWidth" type="number" step="0.1" min="1" value="200" required></div>
             <div class="field"><label for="paperHeight">Paper height (mm)</label><input id="paperHeight" name="paperHeight" type="number" step="0.1" min="1" value="140" required></div>
@@ -113,6 +115,9 @@
       </form>
       <div class="action-bar">
         <button type="button" class="btn btn-primary" id="printButton" disabled>Save &amp; Print</button>
+        <button type="button" class="btn" id="editButton" hidden>Edit</button>
+        <button type="button" class="btn" id="saveEditButton" hidden>Save changes</button>
+        <button type="button" class="btn" id="cancelEditButton" hidden>Cancel edit</button>
         <button type="button" class="btn" id="resetButton">Clear form</button>
         <span class="status" id="saveStatus">Draft in this browser</span>
         <div id="recordStatus" class="record-status" role="status"></div>
@@ -121,7 +126,7 @@
     <aside class="preview-panel">
       <div class="preview-heading"><div><h2>Text placement preview</h2><p id="previewSource">The traced receipt outline stays on screen.</p></div><span class="size-badge" id="previewSize">200 × 140 mm</span></div>
       <div class="preview-area"><div class="paper-holder" id="paperHolder"><div class="paper" id="previewPaper"><svg class="paper-content" id="previewContent" xmlns="http://www.w3.org/2000/svg"></svg></div></div></div>
-      <div class="preview-footer"><label class="toggle-row"><input type="checkbox" id="showGuides">Show and drag field guides</label><span id="previewCopy">Original + Duplicate</span></div>
+      <div class="preview-footer"><div class="preview-toggles"><label class="toggle-row"><input type="checkbox" id="showGuides">Show and drag field guides</label><label class="switch-inline" for="includeInvoiceBlue"><span class="switch"><input type="checkbox" id="includeInvoiceBlue" role="switch" checked><span class="switch-track"></span></span><span>Include blue INVOICE</span></label></div><span id="previewCopy">Original + Duplicate</span></div>
       <p id="placementWarning" role="status"></p>
     </aside>
   </main>

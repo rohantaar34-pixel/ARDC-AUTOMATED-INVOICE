@@ -260,6 +260,16 @@
     const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000);
     form.elements.receiptDate.value=local.toISOString().slice(0,10);
   }
+  const invoiceToggles=[$('includeInvoiceBlue'),$('includeInvoiceBluePrint')];
+  function syncInvoiceToggle() {
+    const included=get('headingMode')!=='plain';
+    invoiceToggles.forEach(toggle=>{if (toggle) toggle.checked=included;});
+  }
+  function setInvoiceHeading(included) {
+    form.elements.headingMode.value=included ? 'invoice' : 'plain';
+    syncInvoiceToggle();
+    render();save();
+  }
   function load() {
     try {
       const data=ReceiptData.manualFields(JSON.parse(localStorage.getItem(storageKey)||'{}'));
@@ -267,6 +277,7 @@
     } catch {}
     try {fieldPositions=JSON.parse(localStorage.getItem(positionStorageKey)) || {};} catch {fieldPositions={};}
     if (!get('receiptDate')) setToday();
+    syncInvoiceToggle();
   }
   document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click',() => {
     document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===button));
@@ -320,7 +331,9 @@
     if ($('alignDetails').open) $('showGuides').checked=true;
     render();
   });
+  invoiceToggles.forEach(toggle=>toggle?.addEventListener('change',()=>setInvoiceHeading(toggle.checked)));
   form.addEventListener('input',event=>{
+    if (event.target===$('includeInvoiceBluePrint')) return;
     if (event.target===$('fieldOffsetX') || event.target===$('fieldOffsetY')) return changeFieldPosition();
     render();
     if (event.target.name) save();

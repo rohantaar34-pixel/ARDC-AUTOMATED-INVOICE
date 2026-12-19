@@ -129,3 +129,38 @@ test('cash receipts omit stale check details and paginate',async t=>{
   assert.equal(saved.checkNo,'');
   assert.equal(saved.amountDue,'0.01');
 });
+
+test('a saved receipt can be edited in place without changing its transaction ID',async t=>{
+  const {request,post,read,restart}=await start(t);
+  assert.equal((await post(receipt)).status,201);
+  assert.equal((await post({...receipt,receiptNo:'00043',receivedFrom:'Second Customer'})).status,201);
+
+  const put=(recordId,data,options={})=>request('/api/transactions/'+recordId,
+    {method:'PUT',body:JSON.stringify({receipt:data}),...options});
+
+  const updated={...receipt,receivedFrom:'Updated Customer',cashier:'Jane Doe',
+    paymentMethod:'cash',amountDue:'2,500.50'};
+  const res=await put(1,updated);
+  assert.equal(res.status,200);
+  assert.deepEqual(await res.json(),{id:1});
+
+  // Duplicate receipt number belonging to another transaction is rejected, while keeping own number succeeds.
+  assert.equal((await put(1,{...updated,receiptNo:'00043'})).status,409);
+  assert.equal((await put(999,updated)).status,404);
+  assert.equal((await put(1,{...updated,amountDue:'0'})).status,400);
+  assert.equal((await put(1,updated,{headers:{}})).status,403);
+
+  await restart();
+  const saved=(await read('/1')).receipt;
+  assert.equal(saved.receivedFrom,'Updated Customer');
+  assert.equal(saved.cashier,'Jane Doe');
+  assert.equal(saved.receiptNo,'00042');
+  assert.equal(saved.paymentMethod,'cash');
+  assert.equal(saved.bank,'');
+  assert.equal(saved.checkNo,'');
+  assert.equal(saved.amountDue,'2,500.50');
+  const {rows}=await read('?q=Updated');
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].id,1);
+  assert.equal(rows[0].cents,250050);
+});
