@@ -87,10 +87,11 @@
             <div class="field full">
               <label for="calibration">Field spacing</label>
               <select id="calibration" name="calibration">
-                <option value="epson" selected>Epson L3250 · raised 2 mm</option>
+                <option value="epson" selected>Epson L3250 · standard alignment</option>
+                <option value="epson-raised">Epson L3250 · legacy raised alignment</option>
                 <option value="original">Original photo spacing</option>
               </select>
-              <small>The correction applies to 200 × 140 mm sheets. Start with both adjustments at 0 mm and check one blank sheet.</small>
+              <small>For 200 × 140 mm sheets. Standard alignment matches entries to the preprinted labels and lines. Start with both adjustments at 0 mm and check one blank sheet.</small>
             </div>
             <div class="field"><label for="offsetX">Move text horizontally (mm)</label><input id="offsetX" name="offsetX" type="number" step="0.1" min="-25" max="25" value="0"><small>Positive moves right.</small></div>
             <div class="field"><label for="offsetY">Move text vertically (mm)</label><input id="offsetY" name="offsetY" type="number" step="0.1" min="-25" max="25" value="0"><small>Negative moves up. Positive moves down.</small></div>
@@ -107,7 +108,7 @@
           </details>
           <div class="field scan-field"><label for="scanUpload">Optional receipt photo for preview</label><input id="scanUpload" type="file" accept="image/*"><small>Use a photo cropped to the sheet edges. It stays in this browser tab and never prints.</small></div>
           <button type="button" class="btn" id="removeScan" hidden>Use traced outline</button>
-          <div class="helper-box">Print one copy with guides on blank paper first. Use landscape, 100% or Actual size, no margins, and no headers or footers. The two marks at the top should be 100 mm apart. Hold the sheet over the receipt against a light. If every entry lands 1 mm too low, set the vertical adjustment to −1 mm. Turn off test guides before loading a receipt.</div>
+          <div class="helper-box">Print one copy with guides on blank paper first. Select the same paper size in the printer settings, landscape, 100% or Actual size, no margins, and no headers or footers. Disable Fit to page and borderless expansion. Both test rulers should measure 100 mm on a 200 × 140 mm sheet. If either is wrong, correct the printer scale before moving fields. Hold the test sheet over the receipt against a light. If every entry lands 1 mm too high, increase the vertical adjustment by 1 mm; if too low, decrease it by 1 mm. Turn off test guides before loading a receipt.</div>
         </section>
       </form>
       <div class="action-bar">

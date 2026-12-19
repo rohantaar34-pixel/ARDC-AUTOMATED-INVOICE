@@ -17,9 +17,14 @@
   // 3.6 mm low at row 12 (101.6 mm). The right column drifted right
   // by about 2% of its distance from the left edge. Keep the paper,
   // manual offsets and test ruler in physical mm.
-  // Both payment boxes are level, 106.06 mm below the map origin.
-  // The follow-up print was uniformly 2 mm low, including the payment boxes.
-  const epsonMap = {width:196, height:134.4, top:0.48-2, paymentBoxY:106.06};
+  // Both payment boxes are level, 106.45 mm below the map origin.
+  // Calibrated directly from the Epson L3250 full-sheet 200 × 140 mm print:
+  // width: 196 mm and left: 3.7 mm align left-to-right across the full sheet;
+  // top: 2.25 mm and height: 134.1 mm lift all rows, underlines, blue crossout,
+  // and payment checkboxes ~2.5–3.5 mm back onto their labels and boxes.
+  // Keep the reference independent of printer adjustments so manual offsets
+  // and legacy presets remain visible in the preview.
+  const epsonMap = {width:196, height:134.1, left:3.7, top:2.25, paymentBoxY:106.45};
   const field = (id,label,left,right,centerY,type='text',height=26) =>
     ({id,label,left,right,centerY,type,height});
   // The thin rule inside Amount separates whole pesos from centavos.
@@ -93,23 +98,38 @@
     return {width:dimension('paperWidth',200),height:dimension('paperHeight',140)};
   }
   // A known distance makes printer scaling visible before adjusting offsets.
-  function testRuler(width) {
+  function testRuler(width,height) {
     const ruler=svg('g',{transform:'translate('+((width-100)/2)+' 12)'});
     const label=svg('text',{x:50,y:-3,'font-size':3,'text-anchor':'middle'});
     label.textContent='Alignment test · 100 mm between marks';
     ruler.append(label,svg('path',{d:'M0 -2V2 M0 0H100 M100 -2V2',stroke:'currentColor','stroke-width':0.2}));
+    if (height>=120) {
+      const vertical=svg('g',{transform:'translate('+((width-100)/2)+' 5)'});
+      const verticalLabel=svg('text',{x:-3,y:50,'font-size':2.5,
+        'text-anchor':'middle',transform:'rotate(-90 -3 50)'});
+      verticalLabel.textContent='100 mm vertically';
+      vertical.append(verticalLabel,svg('path',{d:'M-2 0H2 M0 0V100 M-2 100H2',
+        stroke:'currentColor','stroke-width':0.2}));
+      ruler.append(vertical);
+    }
     return ruler;
   }
   function makeContent(data,width,height) {
     preview.setAttribute('viewBox','0 0 '+width+' '+height);
-    const calibrated=get('calibration')==='epson' && width===200 && height===140;
-    const map=calibrated ? epsonMap : {width,height,top:0};
+    const standardPaper=width===200 && height===140;
+    const calibrated=['epson','epson-raised'].includes(get('calibration')) && standardPaper;
+    const legacyLift=calibrated && get('calibration')==='epson-raised';
+    const map=calibrated ? (legacyLift ? {width:196,height:134.4,left:0,top:-1.52,paymentBoxY:106.06} : epsonMap)
+      : {width,height,left:0,top:0};
     const sx=map.width/photo.width, sy=map.height/photo.height;
     const paper=$('previewPaper');
-    paper.style.backgroundSize=map.width+'mm '+map.height+'mm';
-    paper.style.backgroundPosition='0 '+map.top+'mm';
+    // An uploaded scan is cropped to the actual sheet edges. Neither reference
+    // follows the selected field calibration, global offsets or field offsets.
+    const reference=scanUrl || !standardPaper ? {width,height,left:0,top:0} : epsonMap;
+    paper.style.backgroundSize=reference.width+'mm '+reference.height+'mm';
+    paper.style.backgroundPosition=reference.left+'mm '+reference.top+'mm';
     const source=scanUrl ? 'Photo' : 'Traced outline';
-    $('previewSource').textContent=source+' · '+(calibrated?'Epson L3250 · raised 2 mm':'Original spacing')+' · Preview only';
+    $('previewSource').textContent=source+' · '+(calibrated?'Epson L3250'+(legacyLift?' · legacy raised alignment':''):'Original spacing')+' · Preview only';
     const dx=limitOffset(get('offsetX')), dy=limitOffset(get('offsetY'));
     const textScale=Number(get('fontScale'))||1;
     const warnings=[];
@@ -118,7 +138,7 @@
     for (const {id,label,left,right,centerY,type,divider,height:boxHeight} of layout) {
       if (type==='invoice' && get('headingMode')==='plain') continue;
       const shift=fieldPositions[id] || {};
-      const x=left*sx+limitOffset(shift.x);
+      const x=map.left+left*sx+limitOffset(shift.x);
       const baseY=calibrated && type==='check' ? map.paymentBoxY : centerY*sy;
       const y=map.top+baseY+limitOffset(shift.y);
       const w=(right-left)*sx, h=boxHeight*sy;
@@ -190,7 +210,7 @@
     document.querySelectorAll('.print-sheet .paper').forEach(paper=>{
       const copy=preview.cloneNode(true);
       copy.removeAttribute('id');
-      if ($('printGuides').checked && width>=110 && height>=80) copy.append(testRuler(width));
+      if ($('printGuides').checked && width>=110 && height>=80) copy.append(testRuler(width,height));
       paper.replaceChildren(copy);
     });
   }

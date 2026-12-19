@@ -27,7 +27,16 @@ transaction history. Copying the app alone leaves customer records behind.
 ## Printing and backup
 
 Choose the **ARDC Receipt** paper size, landscape, 100% scale, no margins and
-no headers or footers. The 200 × 140 mm Epson layout includes the 2 mm lift.
+no headers or footers. Disable Fit to page and borderless expansion. The
+200 × 140 mm Epson standard layout aligns entries with the preprinted labels
+and underlines. Long entries shrink to fit without moving off their line.
+The old placement remains available as **Epson L3250 · legacy raised alignment**.
+Existing manual offsets are retained; start at 0 mm when checking the new
+standard alignment. Print guides on a blank sheet and measure both 100 mm
+rulers before adjusting offsets. If the rulers are wrong, fix the printer
+scale first. If entries are uniformly too high, increase the vertical offset;
+if too low, decrease it by the measured distance. The preview outline stays
+fixed when changing calibration. Uploaded scans fill the measured paper size.
 Choose **Color** to print a blue line through the preprinted OFFICIAL RECEIPT
 and add **INVOICE** to its right. Both marks print on each copy and reprint.
 For paper that already has these marks, choose **Print setup → Preprinted

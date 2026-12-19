@@ -60,7 +60,8 @@
   html,body{width:var(--paper-width);margin:0!important;padding:0!important;background:#fff!important}
   .app-header,.shell,#historyDialog,#historyDialog::backdrop{display:none!important}
   .print-pages{display:block}
-  .print-sheet{break-after:page}
+  .print-sheet{width:var(--paper-width);height:var(--paper-height);margin:0;padding:0;break-inside:avoid;break-after:page}
+  .print-sheet .paper{transform:none!important}
   .print-sheet:last-child,body.print-original .print-sheet.original{break-after:auto}
   body.print-original .print-sheet.duplicate,body.print-duplicate .print-sheet.original{display:none}
   body.print-guides .guide{display:block;stroke:#555}
